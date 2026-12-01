@@ -39,22 +39,25 @@
             </div>
             <div class="weather-info-today"></div>
             <div class="hourly-forecasts-container"></div>
-            <div class="select-forecasts-container hidden">
-                <div class="select-forecasts">
-                    <label for="show-forecast">Show</label>
-                    <select id="show-forecast">
-                        <option value="" selected>--Select Forecast--</option>
-                        <option value="tomorrow">Tomorrow's Forecast</option>
-                        <option value="next2days">The next 2 days</option>
-                        <option value="next5days">The next 5 days</option>
-                        <option value="next7days">The next 7 days</option>
-                        <option value="next10days">The next 10 days</option>
-                        <option value="next12days">The next 12 days</option>
-                    </select>
+            <div class="days-forecast-container hidden">
+                <p class="days-forecast-heading">Forecast for the Next Days</p>
+                <div class="select-forecasts-container">
+                    <div class="select-forecasts">
+                        <label for="show-forecast">Show</label>
+                        <select id="show-forecast">
+                            <option value="" selected>--Select Forecast--</option>
+                            <option value="tomorrow">Tomorrow's Forecast</option>
+                            <option value="next2days">The next 2 days</option>
+                            <option value="next5days">The next 5 days</option>
+                            <option value="next7days">The next 7 days</option>
+                            <option value="next10days">The next 10 days</option>
+                            <option value="next12days">The next 12 days</option>
+                        </select>
+                    </div>
+                    <div class="hide-forecast hidden">Hide Forecasts</div>      
                 </div>
-                <div class="hide-forecast hidden">Hide Forecasts</div>      
+                <div class="forecasts hidden"></div>
             </div>
-            <div class="forecasts hidden"></div>
         </div>    
         <div class="footer">
             <div class="attribution">Background by <a href="https://unsplash.com/@mosiknife?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">mosi knife </a>on <a href="https://unsplash.com/photos/white-and-blue-cloud-formation--PVgDgKXgZA?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></div>
