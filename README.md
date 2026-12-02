@@ -6,7 +6,7 @@ Using HTML, CSS (Flexbox for layout) and Vanilla JavaScript (webpack).
 
 Features:
 
-1. Weather data for all cities around the world. User can search for any city (case-insensitive typing). For a more accurate result, user may type both city and country. User can also search/type using longitude and latitude numbers
+1. Weather data for all cities around the world. User can search for any city (case-insensitive typing). For a more accurate result, user may type both city and country. User can also search/type using longitude and latitude numbers.
 2. API data are sourced from <a href="https://www.visualcrossing.com/weather-api/">Visual Crossing Weather API</a>.
 3. User can select the number of days forecast (up to 12 days) from a select box.
 4. Parameters fetched include forecasts for elements not limited to temperature, summary and description of conditions, feels like temperatures, humidity, dew point temperature, rain probability, rainfall measurement, rain cover, wind conditions.
