@@ -68,7 +68,7 @@ formSearch.addEventListener('submit', async function(event) {
 });
 
 const getWeather = async (city) => {
-    const url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${city}/today?unitGroup=us&include=day,hours&elements=datetime,temp,tempmax,tempmin,humidity,feelslike,feelslikemax,feelslikemin,windspeed,windgust,precipprob,precip,precipcover,conditions,description,dew,preciptype,snow,snowdepth,sunrise,sunset`;
+    const url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${city}/today?unitGroup=us&include=day,hours&elements=datetime,temp,tempmax,tempmin,humidity,feelslike,feelslikemax,feelslikemin,windspeed,windgust,precipprob,precip,precipcover,conditions,description,dew,preciptype,snow,snowdepth,sunrise,sunset,sunelevation`;
     const response = await fetch(url);
 
     if (!response.ok) {
@@ -83,7 +83,7 @@ const getWeather = async (city) => {
     return data;
 };
 
-function displayWeatherToday(enteredCity, dateToday, tempInF, description, humidity, feelslikemax, tempmax, feelslikemin, tempmin, dewInF, preciptype, precipprob, precip, precipcover, snow, snowdepth, windspeed, windgust, conditions, sunrise, sunset) {    
+function displayWeatherToday(enteredCity, dateToday, tempInF, description, humidity, feelslikemax, tempmax, feelslikemin, tempmin, dewInF, preciptype, precipprob, precip, precipcover, snow, snowdepth, windspeed, windgust, conditions, sunrise, sunset, sunelevation) {    
     weatherInfoToday.replaceChildren();
 
     const city = document.createElement("p");
@@ -103,7 +103,12 @@ function displayWeatherToday(enteredCity, dateToday, tempInF, description, humid
     label.className = "weather-today-heading";
     label.textContent = `Today's Snapshot`;
 
-    const weatherIcon = dayIcons(conditions.toLowerCase())
+    let weatherIcon = dayIcons(conditions.toLowerCase());
+    
+    if ((!sunrise || !sunset) && sunelevation < 0) {
+        weatherIcon = nightIcons(conditions.toLowerCase());
+    }
+
     const weatherIconContainer = displayWeatherIcon("weather-icon-container", weatherIcon);
     
     const temp = document.createElement("p");
@@ -123,7 +128,7 @@ function displayWeatherToday(enteredCity, dateToday, tempInF, description, humid
 
     const windInfo = showWindDescription(tempInF, windspeed, windgust);
 
-    const sunriseInfo = showSunriseSunset(sunrise, sunset);
+    const sunriseInfo = showSunriseSunset(sunrise, sunset, sunelevation);
 
     weatherTodayDetails.append(label, weatherIconContainer, temp, overall, addtlTempInfo, addtlRainInfo, snowInfo, windInfo, sunriseInfo);
 
@@ -142,7 +147,7 @@ async function displayWeatherInfo(enteredCity) {
     const weatherTodayTemp = weatherToday.days[0].temp;
     const dateToday = weatherToday.days[0].datetime;
     const description = weatherToday.days[0].description;
-    const humidity = weatherToday.days[0].humidity;
+    const humidity = weatherToday.days[0].humidity || null;
     const heatIndex = weatherToday.days[0].feelslikemax;
     const tempMax = weatherToday.days[0].tempmax;
     const tempMin = weatherToday.days[0].tempmin;
@@ -159,10 +164,11 @@ async function displayWeatherInfo(enteredCity) {
     const conditions = weatherToday.days[0].conditions;
     const sunrise = weatherToday.days[0].sunrise || null;
     const sunset = weatherToday.days[0].sunset || null;
+    const sunelevation = weatherToday.days[0].sunelevation || null;
     
-    displayWeatherToday(city, dateToday, weatherTodayTemp, description, humidity, heatIndex, tempMax, windchill, tempMin, dew, preciptype, chanceOfRain, rain, hoursOfRain, snow, snowdepth, windspeed, windgust, conditions, sunrise, sunset);
+    displayWeatherToday(city, dateToday, weatherTodayTemp, description, humidity, heatIndex, tempMax, windchill, tempMin, dew, preciptype, chanceOfRain, rain, hoursOfRain, snow, snowdepth, windspeed, windgust, conditions, sunrise, sunset, sunelevation);
 
-    console.clear();
+    /*console.clear();*/
     console.log(weatherToday);
 }
 
@@ -311,9 +317,9 @@ function addtlTempDetails(feelslikemax, tempmax, feelslikemin, tempmin, humidity
 
     const humidityDetails = document.createElement("p");
     humidityDetails.className = "humidity-details";
-    const inCelsius = convertFahrenheit(dewInF);
+    const inCelsius = convertFahrenheit(dewInF); 
     humidityDetails.textContent = `Humidity is at ${humidity.toFixed(1)}% while dew point is at ${dewInF}°F / ${inCelsius}°C, which explains why air feels ${dewDescription(dewInF)}.`;
-
+    
     addtlTempInfo.append(tempIconContainer, addtlTempDetails, humidityDetails);
 
     return addtlTempInfo;
@@ -529,7 +535,7 @@ function showWindDescription(temp, windspeed, windgust) {
     return windDescContainer;
 }
 
-function showSunriseSunset(sunrise, sunset) {
+function showSunriseSunset(sunrise, sunset, sunelevation) {
     const sunContainer = document.createElement("div");
     sunContainer.className = "sun-container";
 
@@ -539,12 +545,12 @@ function showSunriseSunset(sunrise, sunset) {
     const sunriseDescText = document.createElement("p");
     sunriseDescText.className = "sun-description";
 
-    if (sunrise !== null || sunset !== null) {
-        const sunIcon = document.createElement("img");
-        sunIcon.src = sunriseIcon;
+    const sunIcon = document.createElement("img");
+    sunIcon.src = sunriseIcon;
 
-        sunIconContainer.append(sunIcon);
+    sunIconContainer.append(sunIcon);
 
+    if (sunrise !== null && sunset !== null) {
         const sunriseTime = sunrise;
         let [sunriseHour, sunriseMinutes] = sunriseTime.split(":");
         const sunrisePeriod = formatTime(Number(sunriseHour));
@@ -559,10 +565,21 @@ function showSunriseSunset(sunrise, sunset) {
         const formattedSunsetHour = sunsetPeriod.hour;
         const sunsetFullTime = `${formattedSunsetHour}:${sunsetMinutes} ${sunsetAmPM}`;
 
-        sunriseDescText.textContent = `Sunrise is at ${sunriseFullTime}. Sunset is at ${sunsetFullTime}.`;
-    
-        sunContainer.append(sunIconContainer, sunriseDescText);
+        sunriseDescText.textContent = `Sunrise is at ${sunriseFullTime}. Sunset is at ${sunsetFullTime}.`; 
     }
+
+    if ((!sunrise || !sunset) || (sunrise === "00:00:00" || sunset === "00:00:00")) {
+       if (sunelevation > 0) {
+            sunriseDescText.textContent = "Polar day.";
+       } 
+       
+       if (sunelevation < 0) {
+            sunriseDescText.textContent = "Polar night.";
+            sunIcon.src = clearNightIcon;
+       }
+    }
+    
+    sunContainer.append(sunIconContainer, sunriseDescText);
 
     return sunContainer;
 }
@@ -605,13 +622,15 @@ async function getRemainingHours(enteredCity) {
 
     const sunriseTime = await weatherToday.days[0].sunrise || null;
     const sunsetTime = await weatherToday.days[0].sunset || null;
+    const sunelevation = await weatherToday.days[0].sunelevation || null;
 
     return  {
         timeNow: timeNow,
         remainingHoursArray: remainingHours,
         hoursToDisplay: hoursToDisplay,
         sunrise: sunriseTime,
-        sunset: sunsetTime
+        sunset: sunsetTime,
+        sunelevation: sunelevation
     }
 }
 
@@ -645,15 +664,16 @@ async function showHourlyForecastsContainer(enteredCity) {
     const hoursToDisplay = await remainingHours.hoursToDisplay;
     const hoursForecast = await remainingHours.remainingHoursArray;
 
-    const sunrise = await remainingHours.sunrise;
-    const sunset = await remainingHours.sunset;
+    const sunrise = await remainingHours.sunrise || null;
+    const sunset = await remainingHours.sunset || null;
+    const sunelevation = await remainingHours.sunelevation || null;
     
-    const hoursCardContainer = await showHourlyForecasts(hoursToDisplay, hoursForecast, sunrise, sunset);
+    const hoursCardContainer = await showHourlyForecasts(hoursToDisplay, hoursForecast, sunrise, sunset, sunelevation);
 
     hourlyForecastsContainer.append(heading, subHeading, hoursCardContainer);
 }
 
-async function showHourlyForecasts(hoursToDisplay, hoursForecast, sunrise, sunset) {    
+async function showHourlyForecasts(hoursToDisplay, hoursForecast, sunrise, sunset, sunelevation) {    
     const hoursCardContainer = document.createElement("div");
     hoursCardContainer.className = "hours-card-container";
     
@@ -676,27 +696,40 @@ async function showHourlyForecasts(hoursToDisplay, hoursForecast, sunrise, sunse
         let unformattedHourForecast;
         let unformattedSunrise;
         let unformattedSunset;
+        let weatherIcon;
+        let weatherIconContainer;
 
-        if (sunrise !== null || sunset !== null) {
+        if ((sunrise !== null && sunset !== null) && (sunrise !== "00:00:00" && sunset !== "00:00:00")) {
             let [sunriseHour] = sunrise.split(":");
             let [sunsetHour] = sunset.split(":");
             unformattedHourForecast = Number(hourForecast);
             unformattedSunrise = Number(sunriseHour);
             unformattedSunset = Number(sunsetHour);
+        
+            if ((unformattedHourForecast < unformattedSunrise) || (unformattedHourForecast > unformattedSunset)) {
+                hourCard.classList.add("is-night");
+                weatherIcon = nightIcons(weatherDescription.toLowerCase());
+                weatherIconContainer = displayWeatherIcon("forecast-icon-container", weatherIcon);
+            } else {
+                weatherIcon = dayIcons(weatherDescription.toLowerCase());
+                weatherIconContainer = displayWeatherIcon("forecast-icon-container", weatherIcon);
+            }
+            
+        } 
+        
+        if ((!sunrise || !sunset) || (sunrise === "00:00:00" && sunset === "00:00:00")) {
+            if (sunelevation < 0) {
+                hourCard.classList.add("is-night");
+                weatherIcon = nightIcons(weatherDescription.toLowerCase());
+                weatherIconContainer = displayWeatherIcon("forecast-icon-container", weatherIcon);
+            }
+
+            if (sunelevation > 0) {
+                weatherIcon = dayIcons(weatherDescription.toLowerCase());
+                weatherIconContainer = displayWeatherIcon("forecast-icon-container", weatherIcon);
+            }
         }
         
-        let weatherIcon;
-        let weatherIconContainer;
-
-        if ((unformattedHourForecast < unformattedSunrise) || (unformattedHourForecast > unformattedSunset)) {
-            hourCard.classList.add("is-night");
-            weatherIcon = nightIcons(weatherDescription.toLowerCase());
-            weatherIconContainer = displayWeatherIcon("forecast-icon-container", weatherIcon);
-        } else {
-            weatherIcon = dayIcons(weatherDescription.toLowerCase());
-            weatherIconContainer = displayWeatherIcon("forecast-icon-container", weatherIcon);
-        }
-    
         const feelslikeText = document.createElement("p");
         feelslikeText.className = "feels-like";
         const feelslike = hoursForecast[i].feelslike;
