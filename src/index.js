@@ -714,9 +714,8 @@ async function showHourlyForecasts(hoursToDisplay, hoursForecast, sunrise, sunse
                 weatherIcon = dayIcons(weatherDescription.toLowerCase());
                 weatherIconContainer = displayWeatherIcon("forecast-icon-container", weatherIcon);
             }
-            
         } 
-        
+
         if ((!sunrise || !sunset) || (sunrise === "00:00:00" && sunset === "00:00:00")) {
             if (sunelevation < 0) {
                 hourCard.classList.add("is-night");
