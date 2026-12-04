@@ -168,7 +168,7 @@ async function displayWeatherInfo(enteredCity) {
     
     displayWeatherToday(city, dateToday, weatherTodayTemp, description, humidity, heatIndex, tempMax, windchill, tempMin, dew, preciptype, chanceOfRain, rain, hoursOfRain, snow, snowdepth, windspeed, windgust, conditions, sunrise, sunset, sunelevation);
 
-    /*console.clear();*/
+    console.clear();
     console.log(weatherToday);
 }
 
@@ -330,7 +330,7 @@ function completeRainDescription(preciptype, precipprob, precip, precipcover) {
     let rainDetails = rainDescription('Chance of rain', precipprob, precip, precipcover);
     let fullRainDescription = "";
     
-    if (precip < 0.05 && precipprob === 0) {
+    if (precip < 0.05 && (precipprob === 0 || precipprob === null)) {
         fullRainDescription = "No rain today."
     } else if (precipType.length === 1 && precipType.includes('rain')) {
         fullRainDescription = rainDetails;
@@ -386,7 +386,7 @@ function addtlRainDetails(preciptype, precipprob, precip, precipcover) {
     const rainDetails = document.createElement("p");
     rainDetails.className = "rain-description";
     rainDetails.textContent = completeRainDescription(preciptype, precipprob, precip, precipcover);
-
+    
     if (rainDetails.textContent !== "") {
         const rainIcon = document.createElement("img");
         rainIcon.src = umbrellaIconImage;
@@ -450,9 +450,8 @@ function showSnowDetails(preciptype, precipprob, snow, snowdepth) {
 
     const snowDetailsDescription = document.createElement("p");
     snowDetailsDescription.className = "snow-details-description";
-
     snowDetailsDescription.textContent = snowDescription(preciptype, precipprob, snow, snowdepth);
-
+    
     if (snowDetailsDescription.textContent !== "") {
         const snowIcon = document.createElement("img");
         snowIcon.src = snowHatIcon;
@@ -490,26 +489,31 @@ function windGustColdClime(windgust) {
 }
 
 function windGustDescription(temp, windspeed, windgust) {
-    let completeWindGustDesc = "";
     const windspeedkmh = windspeed * 1.60934;
     const windgustkmh = windgust * 1.60934;
-    const windNumbersDescription = `Wind speed is at ${windspeed} mph / ${windspeedkmh.toFixed(1)} kmph with gustiness of ${windgust} mph / ${windgustkmh.toFixed(1)} kmph - `;
+    let windDescription = "";
+    let hourlySummaryWindDesc = "";
+    
     if (temp > 50) {
-        const windDescription = windGustTropicalClime(windgust);
-        completeWindGustDesc = `${windNumbersDescription} ${windDescription}`;
+        windDescription = windGustTropicalClime(windgust);
     }
 
     if (temp <= 50) {
-        const windDescription = windGustCoolClime(windgust);
-        completeWindGustDesc = `${windNumbersDescription} ${windDescription}`;
+        windDescription = windGustCoolClime(windgust);
     }
 
     if (temp <= 32) {
-        const windDescription = windGustColdClime(windgust);
-        completeWindGustDesc = `${windNumbersDescription} ${windDescription}`;
+        windDescription = windGustColdClime(windgust);
     }
-    
-    return completeWindGustDesc;
+
+    hourlySummaryWindDesc = windDescription.split(";")[0];
+
+    return {
+        windspeedkmh: windspeedkmh,
+        windgustkmh: windgustkmh,
+        windDescription: windDescription,
+        hourlySummaryWindDesc: hourlySummaryWindDesc
+    }
 }
 
 function showWindDescription(temp, windspeed, windgust) {
@@ -519,18 +523,23 @@ function showWindDescription(temp, windspeed, windgust) {
     const windIconContainer = document.createElement("div");
     windIconContainer.className = "wind-icon-container";
 
-    const windDescription = document.createElement("p");
-    windDescription.className = "wind-description";
-    windDescription.textContent = windGustDescription(temp, windspeed, windgust);
+    const windDescText = document.createElement("p");
+    windDescText.className = "wind-description";
+    
+    const windGustDesc = windGustDescription(temp, windspeed, windgust);
+    const windDesc = windGustDesc.windDescription;
+    const windspeedkmph = windGustDesc.windspeedkmh;
+    const windgustkmph = windGustDesc.windgustkmh;
+    windDescText.textContent = `Wind speed is at ${windspeed} mph / ${windspeedkmph.toFixed(1)} kmph with gustiness of ${windgust} mph / ${windgustkmph.toFixed(1)} kmph - ${windDesc}`;
 
-    if (windDescription.textContent !== "") {
+    if (windDescText.textContent !== "") {
         const windImage = document.createElement("img");
         windImage.src = windIcon;
 
         windIconContainer.append(windImage);
     }
 
-    windDescContainer.append(windIconContainer, windDescription);
+    windDescContainer.append(windIconContainer, windDescText);
 
     return windDescContainer;
 }
@@ -759,18 +768,16 @@ async function showHourlyForecasts(hoursToDisplay, hoursForecast, sunrise, sunse
         const temp = hoursForecast[i].temp;
         const windspeed = hoursForecast[i].windspeed;
         const windgust = hoursForecast[i].windgust;
-        const windGustInKmph = windgust * 1.60934;
+        
+        const windGustDesc = windGustDescription(temp, windspeed, windgust);
+        const windgustkmph = windGustDesc.windgustkmh;
+        const windgustSummary = windGustDesc.hourlySummaryWindDesc;
 
-        windGustText.textContent = `Wind gust: ${windgust} mph / ${windGustInKmph.toFixed(1)} kmph`;
+        windGustText.textContent = `Wind gust: ${windgust} mph / ${windgustkmph.toFixed(1)} kmph`;
         
         const windGustDescText = document.createElement("p");
         windGustDescText.className = "wind-gust-desc";
-
-        const fullWindGustDesc = windGustDescription(temp, windspeed, windgust);
-        const windGustDesc = fullWindGustDesc.split("-")[1];
-        const windGustSummary = windGustDesc.split(";")[0];
-        
-        windGustDescText.textContent = `${windGustSummary}.`;
+        windGustDescText.textContent = `${windgustSummary}`;
 
         hourCard.append(timeText, weatherIconContainer, feelslikeText, feelslikeDescText, fullRainSnowText, windGustText, windGustDescText);
         
@@ -901,10 +908,10 @@ async function displayForecast(selectedValue, numberOfDays) {
         const precipType = weather.days[i].preciptype;
         const kindOfPrecip = precipType || [];
         const snow = weather.days[i].snow;
-
+        
         const rainSummary = displayDailyForecastRain(precipType, chanceOfRain, rain, hoursOfRain);
         const snowDescription = displayDailyForecastSnow(kindOfPrecip, snow)
-        
+
         if (kindOfPrecip.length === 1 && kindOfPrecip.includes('snow')) {
             if (chanceOfRain > 0) {
                 chanceOfRainText.textContent = `Chance of snow: ${chanceOfRain}%.`;
@@ -959,7 +966,7 @@ function displayDailyForecastRain(preciptype, precipprob, precip, precipcover) {
     const rainFullDesc = completeRainDescription(preciptype, precipprob, precip, precipcover);
     const isRainHazard = "⚠️ Caution: Sleet.";
 
-    if (precip < 0.05 && precipprob === 0) {
+    if (precip < 0.05 && (precipprob === 0 || precipprob === null)) {
         rainSummary = "No rain on this day.";
     } else {
         if (rainFullDesc.includes(';')) {
