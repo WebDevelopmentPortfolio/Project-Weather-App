@@ -330,35 +330,31 @@ function completeRainDescription(preciptype, precipprob, precip, precipcover) {
     let rainDetails = rainDescription('Chance of rain', precipprob, precip, precipcover);
     let fullRainDescription = "";
     
-    if (precip < 0.05 && (precipprob === 0 || precipprob === null)) {
+    if (precipprob === 0 || precipprob === null) {
         fullRainDescription = "No rain today."
-    } else if (precipType.length === 1 && precipType.includes('rain')) {
-        fullRainDescription = rainDetails;
-    } else if (precipprob > 0 && precipType.length === 0) {
-        fullRainDescription = `Chance of rain: ${precipprob}%.`;
-    }
+    } else if (precipprob > 0) {
+        if (precipType.length === 1 && precipType.includes('rain')) {
+            fullRainDescription = rainDetails;
+        } else if (precipType.length === 0) {
+            fullRainDescription = `Chance of rain: ${precipprob}%.`;
+        } else if (precipType.length > 0) {
+            if ((precipType.includes('rain') || precipType.includes('freezingrain')) && precipType.includes('snow')) {
+                fullRainDescription = rainDescription('Chance of rain/snow', precipprob, precip, precipcover);
+            }
 
-    if (precipType.length > 0 && (precipType.includes('rain') || precipType.includes('freezingrain')) && precipType.includes('snow')) {
-        if (precipprob > 0) {
-            fullRainDescription = rainDescription('Chance of rain/snow', precipprob, precip, precipcover);
+            if (precipType.includes('freezingrain') && precipType.includes('snow')) {  
+                const rainCondition = rainDescription('Chance of rain/snow', precipprob, precip, precipcover);
+                const hasIceHazard = "⚠️ Caution: Sleet.";
+                fullRainDescription = `${rainCondition} ${hasIceHazard}`;
+            }
+
+            if ((precipType.includes('rain') && precipType.includes('freezingrain')) && (!precipType.includes('snow'))) {
+                const hasIceHazard = "⚠️ Caution: Sleet.";
+                fullRainDescription = `${rainDetails} ${hasIceHazard}`;
+            }
         }
     }
-
-    if (precipType.length > 0 && precipType.includes('freezingrain') && precipType.includes('snow')) {
-        if (precipprob > 0) {
-            const rainCondition = rainDescription('Chance of rain/snow', precipprob, precip, precipcover);
-            const hasIceHazard = "⚠️ Caution: Sleet.";
-            fullRainDescription = `${rainCondition} ${hasIceHazard}`;
-        } 
-    }
-
-    if (precipType.length > 0 && (precipType.includes('rain') && precipType.includes('freezingrain')) && (!precipType.includes('snow'))) {
-        if (precipprob > 0) {
-            const hasIceHazard = "⚠️ Caution: Sleet.";
-            fullRainDescription = `${rainDetails} ${hasIceHazard}`;
-        }
-    }
-
+    
     return fullRainDescription;
 }
 

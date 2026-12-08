@@ -2,9 +2,9 @@
 
 Project: Weather App from <a href="https://www.theodinproject.com/">The Odin Project</a> Full Stack JavaScript course.
 
-Using HTML, CSS (Flexbox for layout) and Vanilla JavaScript (webpack).
+Using HTML, CSS (Flexbox for layout) and vanilla JavaScript (webpack).
 
-My goal for the app: I try to make this a weather app that does not provide just numbers to the user. I want this app to have laymen descriptions for ordinary folks to understand what the numbers are. In short, I want this app not for the weatherman but for every man.
+My goal for the app: I try to make this a weather app that does not provide just numbers to the user. I want this app to have laymen descriptions for ordinary folks to understand what the numbers are. In short, I want this app not for the weatherman but for everyone.
 
 Features:
 
