@@ -122,7 +122,7 @@ function displayWeatherToday(enteredCity, dateToday, tempInF, description, humid
 
     const addtlTempInfo = addtlTempDetails(feelslikemax, tempmax, feelslikemin, tempmin, humidity, dewInF)
 
-    const addtlRainInfo = addtlRainDetails(preciptype, precipprob, precip, precipcover);
+    const addtlRainInfo = addtlRainDetails(preciptype, precipprob, precip, precipcover, snow);
 
     const snowInfo = showSnowDetails(preciptype, precipprob, snow, snowdepth);
 
@@ -168,7 +168,7 @@ async function displayWeatherInfo(enteredCity) {
     
     displayWeatherToday(city, dateToday, weatherTodayTemp, description, humidity, heatIndex, tempMax, windchill, tempMin, dew, preciptype, chanceOfRain, rain, hoursOfRain, snow, snowdepth, windspeed, windgust, conditions, sunrise, sunset, sunelevation);
 
-    console.clear();
+    /*console.clear();*/
     console.log(weatherToday);
 }
 
@@ -325,7 +325,7 @@ function addtlTempDetails(feelslikemax, tempmax, feelslikemin, tempmin, humidity
     return addtlTempInfo;
 }
 
-function completeRainDescription(preciptype, precipprob, precip, precipcover) {
+function completeRainDescription(preciptype, precipprob, precip, precipcover, snow) {
     const precipType = preciptype || [];
     let rainDetails = rainDescription('Chance of rain', precipprob, precip, precipcover);
     let fullRainDescription = "";
@@ -335,8 +335,12 @@ function completeRainDescription(preciptype, precipprob, precip, precipcover) {
     } else if (precipprob > 0) {
         if (precipType.length === 1 && precipType.includes('rain')) {
             fullRainDescription = rainDetails;
-        } else if (precipType.length === 0) {
-            fullRainDescription = `Chance of rain: ${precipprob}%.`;
+        } else if (precipType.length === 0 && precip === 0) {
+            if (snow > 0) {
+                fullRainDescription = `Chance of rain/snow: ${precipprob}%.`;
+            } else {
+                fullRainDescription = `Chance of rain: ${precipprob}%.`;
+            }
         } else if (precipType.length > 0) {
             if ((precipType.includes('rain') || precipType.includes('freezingrain')) && precipType.includes('snow')) {
                 fullRainDescription = rainDescription('Chance of rain/snow', precipprob, precip, precipcover);
@@ -372,7 +376,7 @@ function moreRainInfo(precipcover) {
     if (precipcover >= 50.00) return "widespread, prolonged rain for much of the day"
 }
 
-function addtlRainDetails(preciptype, precipprob, precip, precipcover) {
+function addtlRainDetails(preciptype, precipprob, precip, precipcover, snow) {
     const addtlRainInfo = document.createElement("div");
     addtlRainInfo.className = "addtl-rain-info";
 
@@ -381,7 +385,7 @@ function addtlRainDetails(preciptype, precipprob, precip, precipcover) {
 
     const rainDetails = document.createElement("p");
     rainDetails.className = "rain-description";
-    rainDetails.textContent = completeRainDescription(preciptype, precipprob, precip, precipcover);
+    rainDetails.textContent = completeRainDescription(preciptype, precipprob, precip, precipcover, snow);
     
     if (rainDetails.textContent !== "") {
         const rainIcon = document.createElement("img");
@@ -401,14 +405,19 @@ function snowDescription(preciptype, precipprob, snow, snowdepth) {
     let snowCondition = `Chance of snow: ${precipprob}%. ${moreSnowInfo(snow)} Depth of snow on ground: ${snowdepth} inches.`;
     if (precipType.length === 1 && precipType.includes('snow')) {
         if (precipprob > 0) {
-            if (snow > 0 || snowdepth > 0) {
+            if (snow > 0 && snowdepth > 0) {
                 fullSnowCondition = snowCondition;
-            } 
+            }
+            
+            if (snow === 0 && snowdepth > 0) {
+                fullSnowCondition = `Chance of snow: ${precipprob}%. Depth of snow on ground: ${snowdepth} inches.`;
+            }
         }
     }
 
     if (precipType.length > 0 && (precipType.includes('rain') || precipType.includes('freezingrain')) && precipType.includes('snow')) {
         if (snow > 0 || snowdepth > 0) {
+            /**Chance of rain/snow statement is taken cared of in rain description */
             fullSnowCondition = `${moreSnowInfo(snow)} Depth of snow on ground: ${snowdepth} inches.`;
         }
     }
@@ -912,6 +921,8 @@ async function displayForecast(selectedValue, numberOfDays) {
             if (chanceOfRain > 0) {
                 chanceOfRainText.textContent = `Chance of snow: ${chanceOfRain}%.`;
                 snowText.textContent = `${snowDescription}`;
+            } else {
+                chanceOfRainText.textContent = rainSummary;
             }
         } else if (kindOfPrecip.includes('snow') || snow > 0) {
             chanceOfRainText.textContent = rainSummary;
@@ -962,7 +973,7 @@ function displayDailyForecastRain(preciptype, precipprob, precip, precipcover) {
     const rainFullDesc = completeRainDescription(preciptype, precipprob, precip, precipcover);
     const isRainHazard = "⚠️ Caution: Sleet.";
 
-    if (precip < 0.05 && (precipprob === 0 || precipprob === null)) {
+    if (precipprob === 0 || precipprob === null) {
         rainSummary = "No rain on this day.";
     } else {
         if (rainFullDesc.includes(';')) {
@@ -979,7 +990,7 @@ function displayDailyForecastRain(preciptype, precipprob, precip, precipcover) {
             }
         }
     }
-    
+    console.log(rainFullDesc);
     return rainSummary;
 }
 
