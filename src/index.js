@@ -168,7 +168,7 @@ async function displayWeatherInfo(enteredCity) {
     
     displayWeatherToday(city, dateToday, weatherTodayTemp, description, humidity, heatIndex, tempMax, windchill, tempMin, dew, preciptype, chanceOfRain, rain, hoursOfRain, snow, snowdepth, windspeed, windgust, conditions, sunrise, sunset, sunelevation);
 
-    /*console.clear();*/
+    console.clear();
     console.log(weatherToday);
 }
 
@@ -990,7 +990,7 @@ function displayDailyForecastRain(preciptype, precipprob, precip, precipcover) {
             }
         }
     }
-    console.log(rainFullDesc);
+    
     return rainSummary;
 }
 
