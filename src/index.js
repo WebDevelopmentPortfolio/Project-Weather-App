@@ -920,30 +920,15 @@ async function displayForecast(selectedValue, numberOfDays) {
         const rain = weather.days[i].precip;
         const hoursOfRain = weather.days[i].precipcover;
         const precipType = weather.days[i].preciptype;
-        const kindOfPrecip = precipType || [];
         const snow = weather.days[i].snow;
+
+        const chanceOfRainSnow = chanceOfRainSnowDaily(precipType, chanceOfRain, rain, hoursOfRain, snow);
+        chanceOfRainText.textContent = chanceOfRainSnow.chanceText;
+        snowText.textContent = chanceOfRainSnow.snowText;
         
-        const rainSummary = displayDailyForecastRain(precipType, chanceOfRain, rain, hoursOfRain);
-        const snowDescription = displayDailyForecastSnow(kindOfPrecip, snow)
-
-        if (kindOfPrecip.length === 1 && kindOfPrecip.includes('snow')) {
-            if (chanceOfRain > 0) {
-                chanceOfRainText.textContent = `Chance of snow: ${chanceOfRain}%.`;
-                snowText.textContent = `${snowDescription}`;
-            } else {
-                chanceOfRainText.textContent = rainSummary;
-            }
-        } else if (kindOfPrecip.includes('snow') || snow > 0) {
-            chanceOfRainText.textContent = rainSummary;
-            snowText.textContent = `${snowDescription}`;
-        } else {
-            chanceOfRainText.textContent = rainSummary;
-        }
-
         dayContainer.append(forecastDateText, weatherIconContainer, tempText, forecastDesc, heatIndexText, chanceOfRainText, snowText);
 
         forecastsContainer.append(dayContainer);
-
     }
 }
 
@@ -1024,6 +1009,33 @@ function displayDailyForecastSnow(preciptype, snow) {
     }
     
     return snowSummary;
+}
+
+function chanceOfRainSnowDaily(precipType, chanceOfRain, rain, hoursOfRain,snow) {
+    const kindOfPrecip = precipType || [];
+    const rainSummary = displayDailyForecastRain(precipType, chanceOfRain, rain, hoursOfRain);
+    const snowDescription = displayDailyForecastSnow(kindOfPrecip, snow)
+    let chanceText = "";
+    let snowText = "";
+
+    if (kindOfPrecip.length === 1 && kindOfPrecip.includes('snow')) {
+        if (chanceOfRain > 0) {
+            chanceText = `Chance of snow: ${chanceOfRain}%.`;
+            snowText = `${snowDescription}`;
+        } else {
+            chanceText = rainSummary;
+        }
+    } else if (kindOfPrecip.includes('snow') || snow > 0) {
+        chanceText = rainSummary;
+        snowText = `${snowDescription}`;
+    } else {
+        chanceText = rainSummary;
+    }
+
+    return {
+        chanceText,
+        snowText
+    }
 }
 
 hideForecast.addEventListener('click', (event) => {
