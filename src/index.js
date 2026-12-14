@@ -42,8 +42,6 @@ const savedCity = (function() {
 formSearch.addEventListener('submit', async function(event) {
     event.preventDefault();
 
-    defaultItems.replaceChildren();
-        
     savedCity.saveEnteredCity(city.value);
     const enteredCity = savedCity.getCity();
     
@@ -51,20 +49,19 @@ formSearch.addEventListener('submit', async function(event) {
     
     try {
         await displayWeatherInfo(enteredCity);
-        /*showHourlyForecastsContainer(enteredCity);*/
+        defaultItems.replaceChildren();
+        forecastsContainer.classList.add('hidden');
+        forecastsContainer.replaceChildren();
+        hideForecast.classList.add('hidden');
+        daysForecastContainer.classList.remove('hidden');
+        showForecast.value = "";
     } catch (error) {
+        hourlyForecastsContainer.replaceChildren();
         daysForecastContainer.classList.add('hidden');
         console.error('Failed to get weather:', error.message);
     }
 
     city.value = "";
-
-    forecastsContainer.classList.add('hidden');
-    forecastsContainer.replaceChildren();
-    hideForecast.classList.add('hidden');
-    daysForecastContainer.classList.remove('hidden');
-    showForecast.value = "";
-
 });
 
 const getWeather = async (city) => {
@@ -181,9 +178,6 @@ async function displayWeatherInfo(enteredCity) {
     
     displayWeatherToday(city, dateToday, weatherTodayTemp, description, humidity, heatIndex, tempMax, windchill, tempMin, dew, preciptype, chanceOfRain, rain, hoursOfRain, snow, snowdepth, windspeed, windgust, conditions, sunrise, sunset, sunelevation);
     showHourlyForecastsContainer(timezone, hourlyForecasts, sunrise, sunset, sunelevation);
-
-    console.clear();
-    console.log(weatherDataToday);
 }
 
 function formatDate(date) {
