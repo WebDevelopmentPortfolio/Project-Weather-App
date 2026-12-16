@@ -31,7 +31,10 @@ const savedCity = (function() {
     
     return {
         saveEnteredCity: function(inputCity) {
-            enteredCity = inputCity;
+            if (inputCity.length < 2 || !/^[\p{L}\s,.-]+$/u.test(inputCity)) return false;
+             
+            enteredCity = inputCity.toLowerCase().trim();
+            return true;
         },
         getCity() {
             return enteredCity;
@@ -42,13 +45,17 @@ const savedCity = (function() {
 formSearch.addEventListener('submit', async function(event) {
     event.preventDefault();
 
-    savedCity.saveEnteredCity(city.value);
+    if (!savedCity.saveEnteredCity(city.value)) {
+        city.value = "";
+        return;
+    }
+    
     const enteredCity = savedCity.getCity();
     
     if (!enteredCity) return;
-    
+
     try {
-        await displayWeatherInfo(enteredCity);
+        await getWeatherWithLocalStorage(enteredCity);
         defaultItems.replaceChildren();
         forecastsContainer.classList.add('hidden');
         forecastsContainer.replaceChildren();
@@ -56,6 +63,7 @@ formSearch.addEventListener('submit', async function(event) {
         daysForecastContainer.classList.remove('hidden');
         showForecast.value = "";
     } catch (error) {
+        weatherInfoToday.replaceChildren();
         hourlyForecastsContainer.replaceChildren();
         daysForecastContainer.classList.add('hidden');
         console.error('Failed to get weather:', error.message);
@@ -63,22 +71,6 @@ formSearch.addEventListener('submit', async function(event) {
 
     city.value = "";
 });
-
-const getWeather = async (city) => {
-    const url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${city}/today?unitGroup=us&include=day,hours&elements=datetime,temp,tempmax,tempmin,humidity,feelslike,feelslikemax,feelslikemin,windspeed,windgust,precipprob,precip,precipcover,conditions,description,dew,preciptype,snow,snowdepth,sunrise,sunset,sunelevation`;
-    const response = await fetch(url);
-
-    if (!response.ok) {
-        weatherInfoToday.replaceChildren();
-        daysForecastContainer.classList.add('hidden');
-        /*throw new Error(`Weather API error: ${response.status}`);*/ /*I don't want users to see any error thrown by API*/
-        return; /*without this, it still returns an error*/
-    }
-
-    const data = await response.json();
-
-    return data;
-};
 
 function displayWeatherToday(enteredCity, dateToday, tempInF, description, humidity, feelslikemax, tempmax, feelslikemin, tempmin, dewInF, preciptype, precipprob, precip, precipcover, snow, snowdepth, windspeed, windgust, conditions, sunrise, sunset, sunelevation) {    
     weatherInfoToday.replaceChildren();
@@ -132,49 +124,96 @@ function displayWeatherToday(enteredCity, dateToday, tempInF, description, humid
     weatherInfoToday.append(city, dateNow, weatherTodayDetails);
 }
 
-async function getWeatherData(enteredCity) {
-    const weatherToday = await getWeather(enteredCity);
+async function getWeatherWithLocalStorage(city) {
+    const cacheInMinutes = 30;
+    const cacheKey = `weather_${city}`;
+    const cachedItem = localStorage.getItem(cacheKey);
+    /*const cachedCityPerInput = `storage_input_${city}`;
+    const getCachedInputCity = localStorage.getItem(cachedCityPerInput);
+    
+    if (!getCachedInputCity) return;
 
-    return {
-        city: weatherToday.resolvedAddress,
-        timezone: weatherToday.timezone,
-        current: weatherToday.days[0],
-        /*future: weatherToday.days.slice(1)*/
+    const cachedInputCityItem = JSON.parse(getCachedInputCity);
+    const cachedItem = localStorage.getItem(cachedInputCityItem.value);*/
+
+    let currentCityData = null;
+
+    if (cachedItem) {
+        const { savedAt, data} = JSON.parse(cachedItem);
+        const timePassedInMinutes = (Date.now() - savedAt) / (1000 * 30);
+
+        if (timePassedInMinutes < cacheInMinutes) {
+            currentCityData = data;
+            displayWeatherInfo(currentCityData.resolvedAddress, currentCityData.timezone, currentCityData.days[0]);
+            return;
+        }
     }
+    
+    const url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${city}/next12days?unitGroup=us&include=days,hours&elements=datetime,temp,tempmax,tempmin,humidity,feelslike,feelslikemax,feelslikemin,windspeed,windgust,precipprob,precip,precipcover,conditions,description,dew,preciptype,snow,snowdepth,sunrise,sunset,sunelevation`;
+    const response = await fetch(url);
+
+    if (response.status !== 200) {
+        weatherInfoToday.replaceChildren();
+        hourlyForecastsContainer.replaceChildren();
+        daysForecastContainer.classList.add('hidden');
+        throw new Error(`Weather API error: ${response.status}`);
+    }
+    
+    if (response.status === 200) {
+        const data = await response.json();
+
+        localStorage.setItem(cacheKey, JSON.stringify({
+            savedAt: Date.now(),
+            data: data
+        }));
+
+        /*const cachedCityPerAPI = `storage_API_${data.resolvedAddress.toLowerCase()}`;
+        const cachedCityPerInput = `storage_input_${city}`;
+
+        localStorage.setItem(cachedCityPerAPI, JSON.stringify({
+            savedAt: Date.now(),
+            data: data
+        }));
+
+        localStorage.setItem(cachedCityPerInput, JSON.stringify({
+            savedAt: Date.now(),
+            value: cachedCityPerAPI
+        }));*/
+
+        currentCityData = data;
+
+        displayWeatherInfo(currentCityData.resolvedAddress, currentCityData.timezone, currentCityData.days[0]);
+    } 
 }
 
-async function displayWeatherInfo(enteredCity) {
-    const weatherDataToday = await getWeatherData(enteredCity);
-    
+async function displayWeatherInfo(city, timezone, weatherDataToday) {    
     if (!weatherDataToday) {
         daysForecastContainer.classList.add('hidden');
-        return; /*I don't want users to see any error thrown by API*/
+        return;
     }
 
-    const city = weatherDataToday.city;
-    const timezone = weatherDataToday.timezone;
-    const weatherTodayTemp = weatherDataToday.current.temp;
-    const dateToday = weatherDataToday.current.datetime;
-    const description = weatherDataToday.current.description;
-    const humidity = weatherDataToday.current.humidity || null;
-    const heatIndex = weatherDataToday.current.feelslikemax;
-    const tempMax = weatherDataToday.current.tempmax;
-    const tempMin = weatherDataToday.current.tempmin;
-    const windchill = weatherDataToday.current.feelslikemin;
-    const dew = weatherDataToday.current.dew;
-    const preciptype = weatherDataToday.current.preciptype;
-    const chanceOfRain = weatherDataToday.current.precipprob;
-    const rain = weatherDataToday.current.precip;
-    const hoursOfRain = weatherDataToday.current.precipcover;
-    const snow = weatherDataToday.current.snow;
-    const snowdepth = weatherDataToday.current.snowdepth;
-    const windspeed = weatherDataToday.current.windspeed;
-    const windgust = weatherDataToday.current.windgust;
-    const conditions = weatherDataToday.current.conditions;
-    const sunrise = weatherDataToday.current.sunrise || null;
-    const sunset = weatherDataToday.current.sunset || null;
-    const sunelevation = weatherDataToday.current.sunelevation || null;
-    const hourlyForecasts = weatherDataToday.current.hours;
+    const weatherTodayTemp = weatherDataToday.temp;
+    const dateToday = weatherDataToday.datetime;
+    const description = weatherDataToday.description;
+    const humidity = weatherDataToday.humidity || null;
+    const heatIndex = weatherDataToday.feelslikemax;
+    const tempMax = weatherDataToday.tempmax;
+    const tempMin = weatherDataToday.tempmin;
+    const windchill = weatherDataToday.feelslikemin;
+    const dew = weatherDataToday.dew;
+    const preciptype = weatherDataToday.preciptype;
+    const chanceOfRain = weatherDataToday.precipprob;
+    const rain = weatherDataToday.precip;
+    const hoursOfRain = weatherDataToday.precipcover;
+    const snow = weatherDataToday.snow;
+    const snowdepth = weatherDataToday.snowdepth;
+    const windspeed = weatherDataToday.windspeed;
+    const windgust = weatherDataToday.windgust;
+    const conditions = weatherDataToday.conditions;
+    const sunrise = weatherDataToday.sunrise || null;
+    const sunset = weatherDataToday.sunset || null;
+    const sunelevation = weatherDataToday.sunelevation || null;
+    const hourlyForecasts = weatherDataToday.hours;
     
     displayWeatherToday(city, dateToday, weatherTodayTemp, description, humidity, heatIndex, tempMax, windchill, tempMin, dew, preciptype, chanceOfRain, rain, hoursOfRain, snow, snowdepth, windspeed, windgust, conditions, sunrise, sunset, sunelevation);
     showHourlyForecastsContainer(timezone, hourlyForecasts, sunrise, sunset, sunelevation);
@@ -824,83 +863,81 @@ showForecast.addEventListener('change', async function(event) {
 
     if (selectedValue !== "") {
         if (selectedValue === "tomorrow") {
-            await displayForecast("next1days", 1);
+            await getForecast(1);
         } 
         
         if (selectedValue === "next2days") {
-            await displayForecast(selectedValue, 2);
+            await getForecast(2);
         }
 
         if (selectedValue === "next5days") {
-            await displayForecast(selectedValue, 5);
+            await getForecast(5);
         }
 
         if (selectedValue === "next7days") {
-            await displayForecast(selectedValue, 7);
+            await getForecast(7);
         }
 
         if (selectedValue === "next10days") {
-            await displayForecast(selectedValue, 10);
+            await getForecast(10);
         }
 
         if (selectedValue === "next12days") {
-            await displayForecast(selectedValue, 12);
+            await getForecast(12);
         }
     }
 });
 
-const getFutureWeather = async(selectedValue, city) => {
-    let url = "";
-
-    if (selectedValue === "tomorrow")  {
-        url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${city}/next1days?unitGroup=us&include=day&elements=datetime,temp,feelslike,feelslikemax,feelslikemin,tempmax,tempmin,precipprob,precip,preciptype,precipcover,conditions,description,snow,snowdepth`;
-    } else {
-        url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${city}/${selectedValue}?unitGroup=us&include=day&elements=datetime,temp,feelslike,feelslikemax,feelslikemin,tempmax,tempmin,precipprob,precip,preciptype,precipcover,conditions,description,snow,snowdepth`;
-    }
+async function getForecast(daysToShow) {    
+    const city = savedCity.getCity();
+    /*const cachedItem = localStorage.getItem(city);*/
+    const cachedItem = localStorage.getItem(`weather_${city}`);
+    if (!cachedItem) return;
     
-    const response = await fetch(url);
-
-    if (!response.ok) {
-        throw new Error(`Weather API error: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    return data;
+    const weatherData = JSON.parse(cachedItem).data;
+    const futureWeather = weatherData.days.slice(1);
+    
+    await displayForecast(futureWeather.slice(0, daysToShow));
 }
 
-async function displayForecast(selectedValue, numberOfDays) {    
-    const city = savedCity.getCity();
-    const weather = await getFutureWeather(selectedValue, city);
-
-    for (let i = 1; i <= numberOfDays; i++) {
+async function displayForecast(daysToShow) {
+    for (const dayToShow of daysToShow) {
         const dayContainer = document.createElement("div");
         dayContainer.className = "day-container";
 
         const forecastDateText = document.createElement("p");
         forecastDateText.className = "forecast-date";
         
-        const forecastDate = weather.days[i].datetime;
+        const forecastDate = dayToShow.datetime;
         const date = formatDate(forecastDate);
         const day = dayOfWeek(date);
         forecastDateText.textContent = `${day}, ${date}`;
 
-        const weatherDescription = weather.days[i].conditions;
+        const weatherDescription = dayToShow.conditions;
         
-        const weatherIcon = dayIcons(weatherDescription.toLowerCase());
+        let weatherIcon = dayIcons(weatherDescription.toLowerCase());
+
+        const sunrise = dayToShow.sunrise;
+        const sunset = dayToShow.sunset;
+        const sunelevation = dayToShow.sunelevation;
+
+        if ((!sunrise || !sunset) && sunelevation < 0) {
+            weatherIcon = nightIcons(weatherDescription.toLowerCase());
+        }
+
         const weatherIconContainer = displayWeatherIcon("forecast-icon-container", weatherIcon);
 
-        const forecastTemp = weather.days[i].temp;
+        const forecastTemp = dayToShow.temp;
         const tempText = displayDailyForecastTemp("date-temperature", forecastTemp);
 
         const forecastDesc = document.createElement("p");
         forecastDesc.className = "forecast-description";
         forecastDesc.textContent = weatherDescription;
 
-        const forecastHeatIndex = weather.days[i].feelslikemax;
-        const forecastWindChill = weather.days[i].feelslikemin;
-        const forecastTempMax = weather.days[i].tempmax;
-        const forecastTempMin = weather.days[i].tempmin;
+        const forecastHeatIndex = dayToShow.feelslikemax;
+        const forecastWindChill = dayToShow.feelslikemin;
+        const forecastTempMax = dayToShow.tempmax;
+        const forecastTempMin = dayToShow.tempmin;
 
         const heatIndexText = displayDailyForecastHeat(forecastHeatIndex, forecastTempMax, forecastWindChill, forecastTempMin);
 
@@ -910,11 +947,11 @@ async function displayForecast(selectedValue, numberOfDays) {
         const snowText = document.createElement('p');
         snowText.className = "snow-text";
         
-        const chanceOfRain = weather.days[i].precipprob;
-        const rain = weather.days[i].precip;
-        const hoursOfRain = weather.days[i].precipcover;
-        const precipType = weather.days[i].preciptype;
-        const snow = weather.days[i].snow;
+        const chanceOfRain = dayToShow.precipprob;
+        const rain = dayToShow.precip;
+        const hoursOfRain = dayToShow.precipcover;
+        const precipType = dayToShow.preciptype;
+        const snow = dayToShow.snow;
 
         const chanceOfRainSnow = chanceOfRainSnowDaily(precipType, chanceOfRain, rain, hoursOfRain, snow);
         chanceOfRainText.textContent = chanceOfRainSnow.chanceText;

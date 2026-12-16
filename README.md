@@ -16,8 +16,9 @@ Features:
 6. If he chooses to, user can then select the number of days forecast (up to 12 days) from a select box.
 7. Temperature numbers are shown, but descriptions are based on wind chill and heat index numbers which are based on feelslike numbers. For example, for the heat index, while the numbers are sourced from the API, the category range descriptions are loosely sourced from PAGASA (through google).
 8. Same for rain descriptions, wind descriptions, and snow conditions. Numbers are from the API while category range descriptions based on these numbers are searched through google. All these of course can be read in the code.
-9. User can see night and day distinctions in hourly forecasts according to sunrise and sunset times. This considers the edge case for polar days or nights, but only for current day because sunrise and sunset are not available for future days.
-10. The search box is in the header, and the header is in a fixed position so when user scrolls up and down, header is still always up front for user to simply type another search.  
+9. User can see night and day distinctions in hourly forecasts according to sunrise and sunset times. This considers the edge case for polar days or nights.
+10. The search box is in the header, and the header is in a fixed position so when user scrolls up and down, header is still always up front for user to simply type another search.
+11. Local storage/caching for 30 minutes.  
 
 Screenshots:
 
