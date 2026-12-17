@@ -126,29 +126,24 @@ function displayWeatherToday(enteredCity, dateToday, tempInF, description, humid
 
 async function getWeatherWithLocalStorage(city) {
     const cacheInMinutes = 30;
-    const cacheKey = `weather_${city}`;
-    const cachedItem = localStorage.getItem(cacheKey);
-    /*const cachedCityPerInput = `storage_input_${city}`;
-    const getCachedInputCity = localStorage.getItem(cachedCityPerInput);
-    
-    if (!getCachedInputCity) return;
+    const cachedInputKey = `storage_input_${city}`;
+    const cachedInputItem = localStorage.getItem(cachedInputKey);
 
-    const cachedInputCityItem = JSON.parse(getCachedInputCity);
-    const cachedItem = localStorage.getItem(cachedInputCityItem.value);*/
+    if (cachedInputItem) {
+        const { resolvedCachedKey } = JSON.parse(cachedInputItem);
+        const cachedWeatherEntry = localStorage.getItem(resolvedCachedKey);
 
-    let currentCityData = null;
+        if (cachedWeatherEntry) {
+            const { savedAt, data} = JSON.parse(cachedWeatherEntry);
+            const timePassedInMinutes = (Date.now() - savedAt) / (1000 * 60);
 
-    if (cachedItem) {
-        const { savedAt, data} = JSON.parse(cachedItem);
-        const timePassedInMinutes = (Date.now() - savedAt) / (1000 * 30);
-
-        if (timePassedInMinutes < cacheInMinutes) {
-            currentCityData = data;
-            displayWeatherInfo(currentCityData.resolvedAddress, currentCityData.timezone, currentCityData.days[0]);
-            return;
+            if (timePassedInMinutes < cacheInMinutes) {
+                displayWeatherInfo(data.resolvedAddress, data.timezone, data.days[0]);
+                return;
+            }
         }
     }
-    
+
     const url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${city}/next12days?unitGroup=us&include=days,hours&elements=datetime,temp,tempmax,tempmin,humidity,feelslike,feelslikemax,feelslikemin,windspeed,windgust,precipprob,precip,precipcover,conditions,description,dew,preciptype,snow,snowdepth,sunrise,sunset,sunelevation`;
     const response = await fetch(url);
 
@@ -161,28 +156,19 @@ async function getWeatherWithLocalStorage(city) {
     
     if (response.status === 200) {
         const data = await response.json();
+    
+        const resolvedCachedKey = `storage_API_${data.resolvedAddress.toLowerCase()}`;
 
-        localStorage.setItem(cacheKey, JSON.stringify({
+        localStorage.setItem(resolvedCachedKey, JSON.stringify({
             savedAt: Date.now(),
             data: data
         }));
 
-        /*const cachedCityPerAPI = `storage_API_${data.resolvedAddress.toLowerCase()}`;
-        const cachedCityPerInput = `storage_input_${city}`;
-
-        localStorage.setItem(cachedCityPerAPI, JSON.stringify({
-            savedAt: Date.now(),
-            data: data
+        localStorage.setItem(cachedInputKey, JSON.stringify({
+            resolvedCachedKey: resolvedCachedKey
         }));
 
-        localStorage.setItem(cachedCityPerInput, JSON.stringify({
-            savedAt: Date.now(),
-            value: cachedCityPerAPI
-        }));*/
-
-        currentCityData = data;
-
-        displayWeatherInfo(currentCityData.resolvedAddress, currentCityData.timezone, currentCityData.days[0]);
+        displayWeatherInfo(data.resolvedAddress, data.timezone, data.days[0]);
     } 
 }
 
@@ -890,11 +876,12 @@ showForecast.addEventListener('change', async function(event) {
 
 async function getForecast(daysToShow) {    
     const city = savedCity.getCity();
-    /*const cachedItem = localStorage.getItem(city);*/
-    const cachedItem = localStorage.getItem(`weather_${city}`);
-    if (!cachedItem) return;
-    
-    const weatherData = JSON.parse(cachedItem).data;
+    const cachedInputItem = localStorage.getItem(`storage_input_${city}`);
+
+    const { resolvedCachedKey } = JSON.parse(cachedInputItem);
+    const cachedWeatherEntry = localStorage.getItem(resolvedCachedKey);
+      
+    const weatherData = JSON.parse(cachedWeatherEntry).data;
     const futureWeather = weatherData.days.slice(1);
     
     await displayForecast(futureWeather.slice(0, daysToShow));
@@ -1076,4 +1063,34 @@ hideForecast.addEventListener('click', (event) => {
     showForecast.value = "";
 });
 
+function clearExpiredWeatherStorage(cacheInMinutes = 30) {
+    Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith("storage_API_")) {
+            try {
+                const item = JSON.parse(localStorage.getItem(key));
+                const timePassedInMinutes = (Date.now() - item.savedAt) / (1000 * 60);
+
+                if (timePassedInMinutes > cacheInMinutes) {
+                    localStorage.removeItem(key);
+                }
+            } catch (error) {
+                localStorage.removeItem(key);
+            }
+        } 
+    });
+
+    Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith("storage_input_")) {
+            const item = JSON.parse(localStorage.getItem(key));
+            const targetStorageAPI = item.resolvedCachedKey;
+
+            if (!localStorage.getItem(targetStorageAPI)) {
+                localStorage.removeItem(key);
+            }
+        }
+    });
+}
+
+clearExpiredWeatherStorage();
 city.value = "";
+
