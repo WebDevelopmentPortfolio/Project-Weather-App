@@ -18,7 +18,9 @@ Features:
 8. Same for rain descriptions, wind descriptions, and snow conditions. Numbers are from the API while category range descriptions based on these numbers are searched through google. All these of course can be read in the code.
 9. User can see night and day distinctions in hourly forecasts according to sunrise and sunset times. This considers the edge case for polar days or nights.
 10. The search box is in the header, and the header is in a fixed position so when user scrolls up and down, header is still always up front for user to simply type another search.
-11. Local storage/caching for 30 minutes.  
+11. Local storage/caching for 30 minutes.
+12. Installable for laptop or mobile.
+
 
 Screenshots:
 
@@ -33,4 +35,27 @@ Screenshots:
 <img src="image-4.png" height="300">
 
 <p></p>
-<a href="https://webdevelopmentportfolio.github.io/Project-Weather-App/">Live demo here.</a> 
+<a href="https://webdevelopmentportfolio.github.io/Project-Weather-App/">Live demo here.</a>
+
+<p></p>
+To install the app in mobile:
+<p></p>
+
+On Android:
+1. Open the live site above in Chrome, Edge, or Samsung Internet.
+2. Either tap the automatic "Add WeatherUp!" / "Install app" banner at the bottom, or tap the three dots (⋮) in the top-right corner → Install and create shortcut → Install.
+
+On iPhone / iPad:
+1. Open the live site above in Safari.
+2. Tap the Share button (the square with an arrow pointing up at the bottom of the screen).
+3. Scroll down and tap Add to Home Screen → tap Add.
+
+To install the app as a desktop app on a Windows laptop:
+1. Open the live site above in Chrome.
+2. Either click the automatic "Add WeatherUp!" / "Install app" banner at the top, or click the three dots (⋮) in the top-right corner → Cast, save and share → Install WeatherUp! → Next → Install.
+
+On a Mac:
+1. Open the live site above in Safari.
+2. Click File in the top Mac menu bar → Add to Dock... (or click the Share button in the toolbar → Add to Dock).
+3. Confirm the app name and icon, then click Add.
+4. If using Chrome, follow the same steps as in installing on Windows.
