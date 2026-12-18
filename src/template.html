@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Project: Weather App</title>
     <link rel="stylesheet" href="./styles.css">
+    <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+    <link rel="icon" type="image/png" sizes="512x512" href="./android-chrome-512x512.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./android-chrome-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.json" />
 </head>
 <body>
     <div class="app-container">
@@ -67,9 +72,15 @@
             <div class="others">
             <div>Powered by <a href="https://www.visualcrossing.com/weather-api/">Visual Crossing Weather API</a></div>
             <div>Logo icon from <a href="https://pictogrammers.com/library/mdi/">pictogrammers.com</a> while icons are from <a href="https://uxwing.com/">uxwing.com</a> / <a href="https://www.flaticon.com/">flaticon.com by Magnific</a></div>
+            <div>Favicon by <a href="https://twitter.com">Twemoji</a> (<a href="https://creativecommons.org">CC-BY 4.0</a>) via <a href="https://favicon.io">Favicon.io</a></div>
             <div>WeatherUp!&trade; 2026</div>
             </div>
         </div>
     </div>
+    <script>
+        if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js');
+        }
+    </script>
 </body>
 </html>

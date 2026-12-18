@@ -1,5 +1,6 @@
 import path from "node:path";
 import HtmlWebpackPlugin from "html-webpack-plugin";
+import CopyPlugin from 'copy-webpack-plugin';
 
 export default {
   mode: "development",
@@ -13,6 +14,15 @@ export default {
     new HtmlWebpackPlugin({
       template: "./src/template.html",
     }),
+    new CopyPlugin({
+      patterns: [
+        { from: 'public/manifest.json', to: 'manifest.json' },
+        { from: 'public/sw.js', to: 'sw.js' },
+        { from: 'public/android-chrome-192x192.png', to: 'android-chrome-192x192.png' },
+        { from: 'public/android-chrome-512x512.png', to: 'android-chrome-512x512.png' },
+        { from: 'public/favicon.ico', to: 'favicon.ico' },
+      ],
+    }),
   ],
   module: {
     rules: [
@@ -22,7 +32,20 @@ export default {
       },
       {
         test: /\.html$/i,
-        use: ["html-loader"],
+        loader: "html-loader", /*switched from use: ["html-loader"] to loader: "html-loader" -> you can't use use: next to options:*/
+        options: {
+          sources: {
+            list: [
+              // Keep bundling local <img> tags from src/
+              {
+                tag: "img",
+                attribute: "src",
+                type: "src",
+              },
+              // Do NOT process <link> tags (let CopyPlugin handle public/ icons & manifest.json)
+            ],
+          },
+        },
       },
       {
         test: /\.(png|svg|jpg|jpeg|gif)$/i, 

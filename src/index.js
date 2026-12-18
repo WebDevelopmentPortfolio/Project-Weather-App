@@ -144,7 +144,7 @@ async function getWeatherWithLocalStorage(city) {
         }
     }
 
-    const url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${city}/next12days?unitGroup=us&include=days,hours&elements=datetime,temp,tempmax,tempmin,humidity,feelslike,feelslikemax,feelslikemin,windspeed,windgust,precipprob,precip,precipcover,conditions,description,dew,preciptype,snow,snowdepth,sunrise,sunset,sunelevation`;
+    const url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${city}/next12days?unitGroup=us&include=days,hours&elements=datetime,temp,tempmax,tempmin,humidity,feelslike,feelslikemax,feelslikemin,windspeed,windgust,precipprob,precip,precipcover,conditions,description,dew,preciptype,snow,snowdepth,sunrise,sunset,sunelevation&appid=lucky-weather-up`;
     const response = await fetch(url);
 
     if (response.status !== 200) {
@@ -595,8 +595,29 @@ function showSunriseSunset(sunrise, sunset, sunelevation) {
     const sunIcon = document.createElement("img");
     sunIcon.src = sunriseIcon;
 
+    sunriseDescText.textContent = sunriseSunset(sunrise, sunset);
+    
+    if ((!sunrise || !sunset) || (sunrise === "00:00:00" || sunset === "00:00:00")) {
+       if (sunelevation > 0) {
+            sunriseDescText.textContent = "Polar day.";
+       } 
+       
+       if (sunelevation < 0) {
+            sunriseDescText.textContent = "Polar night.";
+            sunIcon.src = clearNightIcon;
+       }
+    }
+
     sunIconContainer.append(sunIcon);
 
+    sunContainer.append(sunIconContainer, sunriseDescText);
+
+    return sunContainer;
+}
+
+function sunriseSunset(sunrise, sunset) {
+    let sunriseSunsetText = "";
+    
     if (sunrise !== null && sunset !== null) {
         const sunriseTime = sunrise;
         let [sunriseHour, sunriseMinutes] = sunriseTime.split(":");
@@ -612,23 +633,10 @@ function showSunriseSunset(sunrise, sunset, sunelevation) {
         const formattedSunsetHour = sunsetPeriod.hour;
         const sunsetFullTime = `${formattedSunsetHour}:${sunsetMinutes} ${sunsetAmPM}`;
 
-        sunriseDescText.textContent = `Sunrise is at ${sunriseFullTime}. Sunset is at ${sunsetFullTime}.`; 
+        sunriseSunsetText = `Sunrise is at ${sunriseFullTime}. Sunset is at ${sunsetFullTime}.`; 
     }
 
-    if ((!sunrise || !sunset) || (sunrise === "00:00:00" || sunset === "00:00:00")) {
-       if (sunelevation > 0) {
-            sunriseDescText.textContent = "Polar day.";
-       } 
-       
-       if (sunelevation < 0) {
-            sunriseDescText.textContent = "Polar night.";
-            sunIcon.src = clearNightIcon;
-       }
-    }
-    
-    sunContainer.append(sunIconContainer, sunriseDescText);
-
-    return sunContainer;
+    return sunriseSunsetText;
 }
 
 function getTimeNow(timezone) {
