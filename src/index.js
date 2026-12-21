@@ -392,10 +392,14 @@ function rainDescAtThisHour(preciptype, precip) {
     const hasIceHazard = "⚠️ Caution: Sleet.";
 
     if (precipType.length > 0) {   
-        if (precipType.includes('rain') && (!precipType.includes('freezingrain'))) {
-            activeRainText = `Raining now. ${rainDescText}`;
-        } else if (precipType.includes('freezingrain')) {
-            activeRainText = `Raining now. ${rainDescText} ${hasIceHazard}`;
+        if (precip >= 2.0) {
+            if (precipType.includes('rain') && (!precipType.includes('freezingrain'))) {
+                activeRainText = `Raining now. ${rainDescText}`;
+            } else if (precipType.includes('freezingrain')) {
+                activeRainText = `Raining now. ${rainDescText} ${hasIceHazard}`;
+            }
+        } else {
+            activeRainText = "No rain at this hour.";
         }
     } 
 
@@ -414,7 +418,7 @@ function snowDescAtThisHour(preciptype, snow, snowdepth) {
     const hasIceHazard = "⚠️ Caution: Icy conditions.";
 
     if (precipType.length > 0) {
-        if ((snow > 0 || precipType.includes('snow')) && (!precipType.includes('ice'))) {
+        if ((snow >= 0.02 || precipType.includes('snow')) && (!precipType.includes('ice'))) {
             if (snowdepth > 1.0) {
                 activeSnowText = `Snowing now. ${snowDescription} Expected depth of snow today: ${snowdepth} inches.`;
             } else {
@@ -422,7 +426,7 @@ function snowDescAtThisHour(preciptype, snow, snowdepth) {
             }   
         }
         
-        if ((snow > 0 || precipType.includes('snow')) && (precipType.includes('ice'))) {
+        if ((snow >= 0.02 || precipType.includes('snow')) && (precipType.includes('ice'))) {
             if (snowdepth > 1.0) {
                 activeSnowText = `Snowing now. ${snowDescription} ${hasIceHazard} Expected depth of snow today: ${snowdepth} inches.`;
             } else {
@@ -434,7 +438,7 @@ function snowDescAtThisHour(preciptype, snow, snowdepth) {
     return activeSnowText;
 }
 
-/**use for next days forecasts*/
+/**use for next hours and next days forecasts*/
 function completeRainDescription(preciptype, precipprob, precip, snow) {
     const precipType = preciptype || [];
     let rainDetails = rainDescription(precip);
