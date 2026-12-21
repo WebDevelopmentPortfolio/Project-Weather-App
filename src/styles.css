@@ -251,7 +251,7 @@ button {
 }
 
 .summary {
-    font-size: 1.25rem;
+    font-size: 2rem;
     text-align: center;
     margin-top: 8px;
     font-weight: bold;
@@ -363,6 +363,8 @@ button {
     border-radius: 40px;
     background-color: #C8EBFA80;
     padding: 10px;
+    text-wrap: wrap;
+    text-align: center;
 }
 
 .is-night {
