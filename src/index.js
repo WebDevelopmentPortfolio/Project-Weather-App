@@ -164,6 +164,7 @@ async function getWeatherWithLocalStorage(city) {
             data: data
         }));
 
+        /**to take care of when user searches for same city by typing different ways, e.g. Paris, France and then Paris City - to at least reduce local storage for the same resolvedAddress*/
         localStorage.setItem(cachedInputKey, JSON.stringify({
             resolvedCachedKey: resolvedCachedKey
         }));
@@ -392,7 +393,7 @@ function rainDescAtThisHour(preciptype, precip) {
     const hasIceHazard = "⚠️ Caution: Sleet.";
 
     if (precipType.length > 0) {   
-        if (precip >= 2.0) {
+        if (precip >= 0.02) {
             if (precipType.includes('rain') && (!precipType.includes('freezingrain'))) {
                 activeRainText = `Raining now. ${rainDescText}`;
             } else if (precipType.includes('freezingrain')) {
@@ -418,7 +419,7 @@ function snowDescAtThisHour(preciptype, snow, snowdepth) {
     const hasIceHazard = "⚠️ Caution: Icy conditions.";
 
     if (precipType.length > 0) {
-        if ((snow >= 0.02 || precipType.includes('snow')) && (!precipType.includes('ice'))) {
+        if ((snow >= 0.15 || precipType.includes('snow')) && (!precipType.includes('ice'))) {
             if (snowdepth > 1.0) {
                 activeSnowText = `Snowing now. ${snowDescription} Expected depth of snow today: ${snowdepth} inches.`;
             } else {
@@ -426,7 +427,7 @@ function snowDescAtThisHour(preciptype, snow, snowdepth) {
             }   
         }
         
-        if ((snow >= 0.02 || precipType.includes('snow')) && (precipType.includes('ice'))) {
+        if ((snow >= 0.15 || precipType.includes('snow')) && (precipType.includes('ice'))) {
             if (snowdepth > 1.0) {
                 activeSnowText = `Snowing now. ${snowDescription} ${hasIceHazard} Expected depth of snow today: ${snowdepth} inches.`;
             } else {
@@ -449,7 +450,7 @@ function completeRainDescription(preciptype, precipprob, precip, snow) {
         fullRainDescription = "No rain today."
     } else if (precipprob > 0) {
         if (precipType.length === 1 && precipType.includes('rain')) {
-            if (precip > 0) {
+            if (precip >= 0.02) {
                 fullRainDescription = `Chance of rain: ${precipprob}%. ${rainDetails}`;
             } else {
                 fullRainDescription = `Trace drizzle or moisture.`;
