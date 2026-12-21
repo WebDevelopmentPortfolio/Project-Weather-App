@@ -604,12 +604,16 @@ function showWindDescription(temp, windspeed, windgust) {
     const windGustDesc = windGustDescription(temp, windspeed, windgust);
     const windDesc = windGustDesc.windDescription;
     const windspeedkmph = windGustDesc.windspeedkmph;
+    const windgustkmph = windGustDesc.windgustkmph;
 
-    if (windgust === null) {
-        windDescText.textContent = `Wind speed is at ${windspeed} mph / ${windspeedkmph.toFixed(1)} kmph - ${windDesc}`;
-    } else {
-        const windgustkmph = windGustDesc.windgustkmph;
-        windDescText.textContent = `Wind speed is at ${windspeed} mph / ${windspeedkmph.toFixed(1)} kmph with gustiness of ${windgust} mph / ${windgustkmph.toFixed(1)} kmph - ${windDesc}`;
+    if (windspeed > 0) {
+        if (windgust === null) {
+            windDescText.textContent = `Wind speed is at ${windspeed} mph / ${windspeedkmph.toFixed(1)} kmph - ${windDesc}`;
+        } else {
+            windDescText.textContent = `Wind speed is at ${windspeed} mph / ${windspeedkmph.toFixed(1)} kmph with gustiness of ${windgust} mph / ${windgustkmph.toFixed(1)} kmph - ${windDesc}`;
+        }    
+    } else if (windspeed === 0 && windgust !== null) {
+        windDescText.textContent = `Wind gust is at ${windgust} mph / ${windgustkmph.toFixed(1)} kmph - ${windDesc}`;
     }
     
     if (windDescText.textContent !== "") {
