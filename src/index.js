@@ -283,9 +283,9 @@ function tempDescription(temp) {
 function heatIndexDescription(feelslikeInC, tempInF) {
     /*this is in Celsius because threshold descriptions are based on PAGASA*/
     if (feelslikeInC < 27.0) return tempDescription(tempInF);
-    if (feelslikeInC < 33.0) return "Caution is advised; fatigue possible with prolonged exposure and activity.";
+    if (feelslikeInC < 33.0) return "Caution is advised; fatigue possible with prolonged outdoor activity.";
     if (feelslikeInC < 42.0) return " ⚠️ Extreme caution is advised; heat cramps and heat exhaustion possible.";
-    if (feelslikeInC < 52.0) return "⚠️ Danger; heat cramps and heat exhaustion likely; heat stroke probable with continued exposure."
+    if (feelslikeInC < 52.0) return "⚠️ Danger; heat cramps and heat exhaustion likely; heat stroke probable in prolonged heat."
     if (feelslikeInC >= 52.0) return "⚠️ Extreme danger; heat stroke is imminent.";
 }
 
