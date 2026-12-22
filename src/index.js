@@ -230,9 +230,9 @@ function convertFahrenheit(temp) {
 }
 
 function weatherIconsToDisplay(text, clearIcon, cloudyIcon, rainyIcon, snowIcon, stormIcon) {
-    if (text.includes('clear') && (!text.includes('cloudy')) && (!text.includes('rain'))) return clearIcon;
-    if ((text.includes('cloudy') || (text.includes('overcast'))) && (!text.includes('rain')) && (!text.includes('storm'))) return cloudyIcon;
-    if (text.includes('cloudy') && text.includes('rain') && !text.includes('storm')) return rainyIcon;
+    if (text.includes('clear')) return clearIcon;
+    if ((text.includes('cloudy') || (text.includes('overcast'))) && (!text.includes('rain')) && (!text.includes('storm')) && !text.includes('snow')) return cloudyIcon;
+    if (text.includes('cloudy') && text.includes('rain') && !text.includes('storm') && !text.includes('snow')) return rainyIcon;
     if (text.includes('snow')) return snowIcon;
     if (text.includes('rain') && (!text.includes('cloudy'))) return rainyIcon;
     if (text.includes('thunderstorm') || (text.includes('storm'))) return stormIcon;
