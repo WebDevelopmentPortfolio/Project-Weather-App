@@ -91,9 +91,15 @@ function displayWeatherToday(enteredCity, dateToday, timezone, tempInF, descript
     const label = document.createElement("h2");
     label.className = "weather-today-heading";
     label.textContent = `Snapshot At This Hour ${getTimeNowInAMPM(timezone)}`;
-    
+
     let weatherIcon = dayIcons(description.toLowerCase());
-    
+
+    if ((sunrise !== null && sunset !== null) && (sunrise !== "00:00:00" && sunset !== "00:00:00")) {
+        if (!isDayNightNow(timezone, sunrise, sunset)) {
+            weatherIcon = nightIcons(description.toLowerCase());
+        }
+    }
+
     if ((!sunrise || !sunset) && sunelevation < 0) {
         weatherIcon = nightIcons(description.toLowerCase());
     }
@@ -399,6 +405,8 @@ function rainDescAtThisHour(preciptype, precip) {
             } else if (precipType.includes('freezingrain')) {
                 activeRainText = `Raining now. ${rainDescText} ${hasIceHazard}`;
             }
+        } else if (precip < 0.02) {
+            activeRainText = "Light drizzle.";
         } else {
             activeRainText = "No rain at this hour.";
         }
@@ -453,7 +461,7 @@ function completeRainDescription(preciptype, precipprob, precip, snow) {
             if (precip >= 0.02) {
                 fullRainDescription = `Chance of rain: ${precipprob}%. ${rainDetails}`;
             } else {
-                fullRainDescription = `Trace drizzle or moisture.`;
+                fullRainDescription = `Light drizzle.`;
             }
         } else if (precipType.length === 0 && precip === 0) {
             if (snow > 0) {
@@ -710,6 +718,19 @@ function getTimeNowInAMPM(timezone) {
     const formattedHour = timePeriod.hour;
 
     return `${formattedHour}:${minute} ${amPM}`;
+}
+
+function isDayNightNow(timezone, sunrise, sunset) {
+    const timeNow = getTimeNow(timezone)
+    let hourNow = timeNow.split(":")[0];
+
+    let sunriseHour = sunrise.split(":")[0];
+    let sunsetHour = sunset.split(":")[0];
+
+    const isDay = ((hourNow >= sunriseHour) && (hourNow <= sunsetHour)) ? true : false;
+
+    return isDay;
+    
 }
 
 function getRemainingHours(timezone, hourlyForecastsToday, hourlyForecastsTomorrow) {    
