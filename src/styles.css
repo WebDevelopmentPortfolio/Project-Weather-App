@@ -71,6 +71,7 @@ body::before {
     gap: .625rem;
     padding-left: 10px;
     flex-wrap: wrap;
+    align-items: center;
 }
 
 .logo-container {
@@ -90,7 +91,6 @@ body::before {
 }
 
 h1 {
-    margin-top: 8px;
     color: brown;
 }
 
@@ -99,7 +99,6 @@ h1 {
     gap: 8px;
     justify-content: center;
     align-items: flex-start;
-    padding-top: 10px;
     padding-right: 10px;
     max-width: 400px;
     width: 100%;
