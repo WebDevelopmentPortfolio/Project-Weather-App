@@ -1075,20 +1075,6 @@ function displayDailyForecastHeat(feelslikemax, tempmax, feelslikemin, tempmin, 
     return heatIndexText;
 }
 
-function displayDailyForecastRain(preciptype, precipprob, precip) {    
-    let rainSummary = "";
-    const kindOfPrecip = preciptype || [];
-    const rainFullDesc = completeRainDescription(kindOfPrecip, precipprob, precip);
-
-    if (precipprob === 0 || precipprob === null) {
-        rainSummary = "No rain on this day.";
-    } else {
-        rainSummary = rainFullDesc;
-    }
-    
-    return rainSummary;
-}
-
 function displayDailyForecastSnow(preciptype, snow) {
     let snowSummary = "";
     const kindOfPrecip = preciptype || [];
@@ -1115,7 +1101,6 @@ function displayDailyForecastSnow(preciptype, snow) {
 /**now used for next hours forecasts too */
 function chanceOfRainSnowDaily(precipType, chanceOfRain, rain, snow) {    
     const kindOfPrecip = precipType || [];
-    /*const rainSummary = displayDailyForecastRain(precipType, chanceOfRain, rain);*/
     const rainSummary = completeRainDescription(precipType, chanceOfRain, rain, snow);
     const snowDescription = displayDailyForecastSnow(kindOfPrecip, snow)
     let chanceText = "";
