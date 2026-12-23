@@ -239,27 +239,25 @@ function weatherIconsToDisplay(text, clearIcon, cloudyIcon, rainyIcon, snowIcon,
 }
 
 function dayIcons(text) {
-    let weatherIcon;
     const clear = sunnyIcon;
     const cloudy = cloudyIcon;
     const rainy = rainyIcon;
     const snow = snowWeatherIcon;
     const storm = stormIcon;
         
-    weatherIcon = weatherIconsToDisplay(text, clear, cloudy, rainy, snow, storm);
+    const weatherIcon = weatherIconsToDisplay(text, clear, cloudy, rainy, snow, storm);
 
     return weatherIcon;
 }
 
 function nightIcons(text) {
-    let weatherIcon;
     const clear = clearNightIcon;
     const cloudy = cloudyNightIcon;
     const rainy = rainyNightIcon;
     const snow = snowNightIcon;
     const storm = stormNightIcon;
         
-    weatherIcon = weatherIconsToDisplay(text, clear, cloudy, rainy, snow, storm);
+    const weatherIcon = weatherIconsToDisplay(text, clear, cloudy, rainy, snow, storm);
 
     return weatherIcon;
 }
@@ -405,7 +403,7 @@ function rainDescAtThisHour(preciptype, precip) {
             } else if (precipType.includes('freezingrain')) {
                 activeRainText = `Raining now. ${rainDescText} ${hasIceHazard}`;
             }
-        } else if (precip < 0.02) {
+        } else if (precip < 0.02 && precip > 0) {
             activeRainText = "Light drizzle.";
         } else {
             activeRainText = "No rain at this hour.";
@@ -442,6 +440,10 @@ function snowDescAtThisHour(preciptype, snow, snowdepth) {
                 activeSnowText = `Snowing now. ${snowDescription} ${hasIceHazard}`;
             }   
         }
+    } else {
+        if (snow < 0.1 && snowdepth >= 1.0) {
+            activeSnowText = `Expected depth of snow on ground: ${snowdepth} inches due to lingering snowpack.`;
+        }
     }
 
     return activeSnowText;
@@ -455,13 +457,15 @@ function completeRainDescription(preciptype, precipprob, precip, snow) {
     const hasIceHazard = "⚠️ Caution: Sleet.";
     
     if (precipprob === 0 || precipprob === null) {
-        fullRainDescription = "No rain today."
+        fullRainDescription = "No rain on this day.";
     } else if (precipprob > 0) {
         if (precipType.length === 1 && precipType.includes('rain')) {
             if (precip >= 0.02) {
                 fullRainDescription = `Chance of rain: ${precipprob}%. ${rainDetails}`;
+            } else if (precip < 0.02 && precip > 0) {
+                fullRainDescription = `Chance of rain: ${precipprob}%. Light drizzle.`;
             } else {
-                fullRainDescription = `Light drizzle.`;
+                fullRainDescription = `Chance of rain: ${precipprob}%.`;
             }
         } else if (precipType.length === 0 && precip === 0) {
             if (snow > 0) {
@@ -1111,7 +1115,8 @@ function displayDailyForecastSnow(preciptype, snow) {
 /**now used for next hours forecasts too */
 function chanceOfRainSnowDaily(precipType, chanceOfRain, rain, snow) {    
     const kindOfPrecip = precipType || [];
-    const rainSummary = displayDailyForecastRain(precipType, chanceOfRain, rain);
+    /*const rainSummary = displayDailyForecastRain(precipType, chanceOfRain, rain);*/
+    const rainSummary = completeRainDescription(precipType, chanceOfRain, rain, snow);
     const snowDescription = displayDailyForecastSnow(kindOfPrecip, snow)
     let chanceText = "";
     let snowText = "";
