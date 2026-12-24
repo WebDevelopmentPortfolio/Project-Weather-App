@@ -559,8 +559,8 @@ function windGustTropicalClime(windgust, windspeed) {
     if (windGust < 18) return 'Light to moderate breeze.';
     if (windGust < 25) return 'Breezy, but normal gust.';
     if (windGust < 39) return 'Strong / windy; proceed with caution - noticeable crosswinds.';
-    if (windGust < 58) return 'Alarming / high alert; ⚠️ driving can be hazardous.';
-    if (windGust >= 58) return 'Severe / dangerous ⚠️';
+    if (windGust < 58) return ' ⚠️ Strong winds, alarming / high alert; driving can be hazardous.';
+    if (windGust >= 58) return '⚠️ Strong winds, severe / dangerous ';
 }
 
 function windGustCoolClime(windgust, windspeed) {
@@ -577,7 +577,7 @@ function windGustColdClime(windgust, windspeed) {
     if (windGust < 11) return 'Light to moderate breeze.';
     if (windGust < 21) return 'Breezy; wind is biting.';
     if (windGust < 31) return 'Strong / windy; wind is piercing / bitter.';
-    if (windGust >= 31) return 'Alarming / dangerous ⚠️';
+    if (windGust >= 31) return '⚠️ Strong winds, alarming / dangerous';
 }
 
 function windGustDescription(temp, windspeed, windgust) {
