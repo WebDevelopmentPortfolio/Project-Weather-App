@@ -18,22 +18,20 @@
                 <div class="logo-container">
                     <svg alt="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3,12H7A5,5 0 0,1 12,7A5,5 0 0,1 17,12H21A1,1 0 0,1 22,13A1,1 0 0,1 21,14H3A1,1 0 0,1 2,13A1,1 0 0,1 3,12M5,16H19A1,1 0 0,1 20,17A1,1 0 0,1 19,18H5A1,1 0 0,1 4,17A1,1 0 0,1 5,16M17,20A1,1 0 0,1 18,21A1,1 0 0,1 17,22H7A1,1 0 0,1 6,21A1,1 0 0,1 7,20H17M15,12A3,3 0 0,0 12,9A3,3 0 0,0 9,12H15M12,2L14.39,5.42C13.65,5.15 12.84,5 12,5C11.16,5 10.35,5.15 9.61,5.42L12,2M3.34,7L7.5,6.65C6.9,7.16 6.36,7.78 5.94,8.5C5.5,9.24 5.25,10 5.11,10.79L3.34,7M20.65,7L18.88,10.79C18.74,10 18.47,9.23 18.05,8.5C17.63,7.78 17.1,7.15 16.5,6.64L20.65,7Z" /></svg> 
                 </div>
-                <div class="app-name">
-                    <h1>WeatherUp!</h1>
-                </div>
+                <div class="app-name">WeatherUp!</div>
             </div>
             <form id="search">
-                <input type="text" id="search-city" name="search_city" placeholder="Search a City...">
+                <input type="text" id="search-city" aria-label="Search a City" name="search_city" placeholder="Search a City...">
                 <button type="submit">
                     <div class="search-icon">
-                        <img src="9b7f0a959cada3c5ce52.png">
+                        <img alt="search" src="9b7f0a959cada3c5ce52.png">
                     </div>
                 </button>
             </form>
         </div>
         <div class="app-description">
-            <h2>Weather you <span>understand.</span></h2>
-            <h3>Understand the weather. Set up your plans ahead.</h3>
+            <h1>Weather you <span>understand.</span></h1>
+            <h2>Understand the weather. Set up your plans ahead.</h2>
         </div>
         <div class="weather-info">
             <div class="default-items">
@@ -70,16 +68,16 @@
                 <div>Night background by <a href="https://unsplash.com/@chuttersnap?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">CHUTTERSNAP</a> on <a href="https://unsplash.com/photos/gray-clouds-rk2s0sm8xF4?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></div>
             </div>
             <div class="others">
-            <div>Powered by <a href="https://www.visualcrossing.com/weather-api/">Visual Crossing Weather API</a></div>
-            <div>Logo icon from <a href="https://pictogrammers.com/library/mdi/">pictogrammers.com</a> while icons are from <a href="https://uxwing.com/">uxwing.com</a> / <a href="https://www.flaticon.com/">flaticon.com by Magnific</a></div>
-            <div>Favicon by <a href="https://twitter.com">Twemoji</a> (<a href="https://creativecommons.org">CC-BY 4.0</a>) via <a href="https://favicon.io">Favicon.io</a></div>
-            <div>WeatherUp!&trade; 2026</div>
+                <div>Powered by <a href="https://www.visualcrossing.com/weather-api/">Visual Crossing Weather API</a></div>
+                <div>Logo icon from <a href="https://pictogrammers.com/library/mdi/">pictogrammers.com</a> while icons are from <a href="https://uxwing.com/">uxwing.com</a> / <a href="https://www.flaticon.com/">flaticon.com by Magnific</a></div>
+                <div>Favicon by <a href="https://twitter.com">Twemoji</a> (<a href="https://creativecommons.org">CC-BY 4.0</a>) via <a href="https://favicon.io">Favicon.io</a></div>
+                <div>WeatherUp!&trade; 2026</div>
             </div>
         </div>
     </div>
     <script>
         if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js');
+            navigator.serviceWorker.register('./sw.js');
         }
     </script>
 </body>
